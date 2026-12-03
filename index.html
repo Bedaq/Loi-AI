@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="view-transition" content="same-origin" />
+    <title>L'IA et les Biais Algorithmiques</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600;800&family=Orbitron:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      @import url("https://fonts.cdnfonts.com/css/instrument-serif");
+      :root {
+        --black: #0a0a0a;
+        --surface: #121218;
+        --surface-2: #1a1a2e;
+        --deep-gray: #2a2a3e;
+        --muted-gray: #1f1f2e;
+        --text: #e0e0e0;
+        --cyan: #06b6d4;
+        --violet: #8b5cf6;
+        --magenta: #b84db8;
+        --green: #4fa889;
+        --orange: #b87545;
+        --red: #b84f5a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--black);
+        color: var(--text);
+        font-family: Inter, sans-serif;
+        overflow: hidden;
+      }
+      .mono {
+        font-family: "JetBrains Mono", monospace;
+      }
+      .serif,
+      .title,
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: "Orbitron", "Space Mono", sans-serif;
+        letter-spacing: 0.1em;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+      .presentation {
+        height: 100vh;
+        position: relative;
+        overflow: hidden;
+        background: radial-gradient(circle at 50% 0%, #1a1a2e 0%, #0a0a0a 58%);
+      }
+      .grid-bg {
+        position: absolute;
+        inset: 0;
+        opacity: 0.1;
+        background-image:
+          linear-gradient(rgba(6, 182, 212, 0.12) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(139, 92, 246, 0.12) 1px, transparent 1px);
+        background-size: 42px 42px;
+        transform: perspective(500px) rotateX(55deg) scale(1.8);
+        transform-origin: bottom;
+        animation: gridMove 8s linear infinite;
+      }
+      @keyframes gridMove {
+        to {
+          background-position:
+            0 42px,
+            42px 0;
+        }
+      }
+      .scan {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: repeating-linear-gradient(
+          0deg,
+          transparent 0 5px,
+          rgba(6, 182, 212, 0.03) 6px 7px
+        );
+        z-index: 8;
+      }
+      .scan:after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--cyan),
+          var(--magenta),
+          transparent
+        );
+        box-shadow: 0 0 30px var(--cyan);
+        animation: sweep 3.8s linear infinite;
+      }
+      @keyframes sweep {
+        from {
+          top: -5%;
+        }
+        to {
+          top: 105%;
+        }
+      }
+      .mesh {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(110px);
+        mix-blend-mode: screen;
+        opacity: 0.15;
+        animation: mesh 11s ease-in-out infinite alternate;
+      }
+      @keyframes mesh {
+        to {
+          transform: translate(8vw, -5vh) scale(1.2);
+          filter: blur(120px);
+        }
+      }
+      .mesh.one {
+        width: 45vw;
+        height: 45vw;
+        top: -20%;
+        left: -10%;
+        background: var(--violet);
+      }
+      .mesh.two {
+        width: 40vw;
+        height: 40vw;
+        bottom: -20%;
+        right: -8%;
+        background: var(--cyan);
+        animation-delay: -4s;
+      }
+      .mesh.three {
+        width: 28vw;
+        height: 28vw;
+        top: 30%;
+        left: 40%;
+        background: var(--magenta);
+        animation-delay: -7s;
+      }
+      .rain {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        opacity: 0.24;
+      }
+      .rain span {
+        position: absolute;
+        top: -20%;
+        color: var(--green);
+        font: 600 14px/1 JetBrains Mono;
+        writing-mode: vertical-rl;
+        text-shadow: 0 0 8px currentColor;
+        animation: fall linear infinite;
+      }
+      @keyframes fall {
+        to {
+          transform: translateY(130vh);
+        }
+      }
+      .code {
+        position: absolute;
+        color: rgba(6, 182, 212, 0.36);
+        font: 11px JetBrains Mono;
+        white-space: pre;
+        animation: codeFloat 12s ease-in-out infinite;
+        pointer-events: none;
+      }
+      .code.a {
+        left: 2%;
+        top: 18%;
+      }
+      .code.b {
+        right: 2%;
+        bottom: 20%;
+        color: rgba(255, 0, 255, 0.32);
+        animation-delay: -4s;
+      }
+      .code.c {
+        right: 4%;
+        top: 12%;
+        color: rgba(255, 102, 0, 0.3);
+        animation-delay: -8s;
+      }
+      @keyframes codeFloat {
+        50% {
+          transform: translateY(-18px);
+          opacity: 0.8;
+        }
+      }
+      .slides {
+        position: relative;
+        z-index: 5;
+        height: 100%;
+        width: 100%;
+      }
+      .slide {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 70px 8vw 110px;
+        opacity: 0;
+        pointer-events: none;
+        transform: perspective(1000px) rotateY(8deg) scale(0.96);
+        transition:
+          opacity 0.8s ease,
+          transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .slide.glitching {
+        animation:
+          glitch-anim 0.38s steps(2, end),
+          glitch-flicker 0.38s steps(2, end);
+      }
+      @keyframes glitch-anim {
+        0% {
+          transform: translate(0);
+        }
+        2% {
+          transform: translate(-2px, 2px);
+        }
+        4% {
+          transform: translate(2px, -2px);
+        }
+        6% {
+          transform: translate(0);
+        }
+        30% {
+          transform: skewX(-1deg) translate(-3px, 0);
+        }
+        45% {
+          transform: skewX(1deg) translate(3px, 0);
+        }
+        100% {
+          transform: translate(0);
+        }
+      }
+      @keyframes glitch-flicker {
+        0%,
+        19%,
+        21%,
+        23%,
+        25%,
+        54%,
+        56%,
+        100% {
+          opacity: 1;
+        }
+        20%,
+        24%,
+        55% {
+          opacity: 0.95;
+        }
+      }
+      .glitch-layer {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        pointer-events: none;
+        opacity: 0;
+        background: repeating-linear-gradient(
+          0deg,
+          transparent 0 8px,
+          rgba(255, 70, 90, 0.22) 9px 11px,
+          transparent 12px 18px
+        );
+        mix-blend-mode: screen;
+      }
+      .glitch-layer.active {
+        animation: glitchBurst 0.38s steps(2, end);
+      }
+      @keyframes glitchBurst {
+        0% {
+          opacity: 0;
+          transform: translateX(0);
+          clip-path: inset(45% 0 45% 0);
+        }
+        20% {
+          opacity: 0.55;
+          transform: translateX(-4px);
+          clip-path: inset(15% 0 65% 0);
+        }
+        45% {
+          opacity: 0.42;
+          transform: translateX(4px);
+          clip-path: inset(62% 0 18% 0);
+          filter: drop-shadow(3px 0 rgba(184, 79, 90, 0.55))
+            drop-shadow(-3px 0 rgba(6, 182, 212, 0.55));
+        }
+        70% {
+          opacity: 0.3;
+          transform: translateX(-2px);
+          clip-path: inset(30% 0 38% 0);
+        }
+        100% {
+          opacity: 0;
+          transform: translateX(0);
+          clip-path: inset(0);
+        }
+      }
+      .slide.active {
+        opacity: 1;
+        pointer-events: auto;
+        transform: perspective(1000px) rotateY(0) scale(1);
+      }
+      .content {
+        width: min(1120px, 100%);
+        max-height: calc(100vh - 180px);
+        overflow: auto;
+        scrollbar-width: none;
+      }
+      .content::-webkit-scrollbar {
+        display: none;
+      }
+      .eyebrow {
+        font: 600 11px JetBrains Mono;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+      }
+      .title {
+        font-size: clamp(3rem, 6.5vw, 7rem);
+        line-height: 0.95;
+        margin: 0 0 28px;
+        color: #e0e0e0;
+        text-shadow: none;
+        transition: text-shadow 0.35s ease;
+      }
+      .title:hover {
+        text-shadow: 0 0 15px rgba(6, 182, 212, 0.3);
+      }
+      @keyframes titlePulse {
+        0%,
+        100% {
+          text-shadow:
+            0 0 14px rgba(6, 182, 212, 0.16),
+            0 0 24px rgba(139, 92, 246, 0.12);
+        }
+        50% {
+          text-shadow:
+            0 0 22px rgba(6, 182, 212, 0.32),
+            0 0 34px rgba(139, 92, 246, 0.2);
+        }
+      }
+      @keyframes gradient {
+        to {
+          background-position: 300%;
+        }
+      }
+      @keyframes glitch {
+        0%,
+        92%,
+        100% {
+          text-shadow: none;
+        }
+        94% {
+          text-shadow:
+            4px 0 var(--magenta),
+            -4px 0 var(--cyan);
+        }
+        96% {
+          text-shadow:
+            -3px 0 var(--orange),
+            3px 0 var(--green);
+        }
+      }
+      .panel {
+        position: relative;
+        background: rgba(18, 18, 24, 0.92);
+        border: 1px solid rgba(6, 182, 212, 0.28);
+        border-radius: 48px;
+        padding: clamp(20px, 3vw, 42px);
+        box-shadow:
+          0 0 25px rgba(6, 182, 212, 0.12),
+          inset 0 0 30px rgba(139, 92, 246, 0.05);
+        transition: 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .panel:before,
+      .panel:after {
+        display: none;
+        content: "";
+        position: absolute;
+        width: 24px;
+        height: 24px;
+        border-color: var(--magenta);
+        border-style: solid;
+      }
+      .panel:before {
+        top: -2px;
+        left: -2px;
+        border-width: 3px 0 0 3px;
+      }
+      .panel:after {
+        bottom: -2px;
+        right: -2px;
+        border-width: 0 3px 3px 0;
+      }
+      .panel:hover {
+        transform: translateY(-8px) scale(1.02);
+        border-color: var(--magenta);
+        box-shadow:
+          0 0 45px rgba(255, 0, 255, 0.24),
+          inset 0 0 35px rgba(6, 182, 212, 0.1);
+      }
+      .bodytext {
+        font: 400 clamp(0.9rem, 1.25vw, 1.15rem)/1.75 JetBrains Mono;
+        color: rgba(255, 255, 255, 0.82);
+      }
+      .label {
+        font: 700 12px JetBrains Mono;
+        letter-spacing: 0.16em;
+        color: var(--cyan);
+        text-transform: uppercase;
+      }
+      .accent {
+        color: var(--magenta);
+      }
+      .green {
+        color: var(--green);
+      }
+      .orange {
+        color: var(--orange);
+      }
+      .red {
+        color: var(--red);
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 18px;
+      }
+      .card {
+        padding: 22px;
+        background: rgba(26, 26, 46, 0.82);
+        border: 1px solid rgba(139, 92, 246, 0.28);
+        border-radius: 40px;
+        transition: 0.4s;
+      }
+      .card:hover {
+        transform: translateY(-10px) rotate(-1deg);
+        border-color: var(--green);
+        box-shadow: 0 0 28px rgba(0, 255, 0, 0.2);
+      }
+      .list {
+        display: grid;
+        gap: 14px;
+      }
+      .list p {
+        margin: 0;
+        padding: 14px 18px;
+        border-left: 3px solid var(--cyan);
+        background: rgba(6, 182, 212, 0.06);
+      }
+      .nav {
+        position: fixed;
+        bottom: 25px;
+        left: 0;
+        right: 0;
+        z-index: 20;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 5vw;
+      }
+      .nav button {
+        width: 52px;
+        height: 52px;
+        color: #c9cad4;
+        background: rgba(18, 18, 24, 0.96);
+        border: 1px solid rgba(6, 182, 212, 0.35);
+        border-radius: 28px;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+      .nav button:hover {
+        color: var(--magenta);
+        border-color: var(--magenta);
+        box-shadow: 0 0 22px var(--magenta);
+        transform: scale(1.12);
+      }
+      .dots {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        justify-content: center;
+        max-width: 65%;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        background: #334155;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+      .dot.active {
+        width: 28px;
+        background: var(--cyan);
+        box-shadow: 0 0 14px var(--cyan);
+      }
+      .counter {
+        font-size: 4rem;
+        color: var(--orange);
+        text-shadow: 0 0 20px currentColor;
+      }
+      .reveal {
+        animation: reveal 0.7s both;
+      }
+      @keyframes reveal {
+        from {
+          opacity: 0;
+          transform: translateY(24px) scale(0.96);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @media (max-width: 700px) {
+        .slide {
+          padding: 45px 18px 100px;
+        }
+        .title {
+          font-size: 3.2rem;
+        }
+        .panel {
+          padding: 20px;
+        }
+        .bodytext {
+          font-size: 0.78rem;
+          line-height: 1.6;
+        }
+        .code {
+          display: none;
+        }
+        .ascii {
+          font-size: 30px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="presentation" id="app">
+      <div class="grid-bg"></div>
+      <div class="mesh one"></div>
+      <div class="mesh two"></div>
+      <div class="mesh three"></div>
+      <div class="rain" id="rain"></div>
+      <div class="scan"></div>
+      <div class="glitch-layer" id="glitch-layer"></div>
+      <pre class="code a">
+[BOOT_SEQUENCE]\n> neural_bias.scan()\n> groups.detected: 04\n> fairness.protocol: ON</pre
+      >
+      <pre class="code b">
+01001001 01000001\nTRACE://ETHICS\nAUDIT_PENDING...\nSTATUS: HUMAN_LOOP</pre
+      >
+      <pre class="code c">
+SYS://COMPAS\nERROR_RATE != 0\nDATASET_BIAS\nRECALIBRATE</pre
+      >
+      <main class="slides">
+        <section class="slide active">
+          <div class="content text-center">
+            <div class="eyebrow green">[ MATRIX PRESENTATION // 001 ]</div>
+            <h1 class="title">L'IA et les Biais Algorithmiques</h1>
+            <div class="panel reveal">
+              <p class="label">SYSTEM STATUS</p>
+              <p class="bodytext green">
+                NEURAL SYSTEM ONLINE // ETHICS PROTOCOL LOADED
+              </p>
+              <p class="bodytext">
+                Une exploration technique, sociale et éthique des décisions
+                automatisées.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section class="slide">
+          <div class="content">
+            <div class="eyebrow">Introduction (Yassine)</div>
+            <h2 class="title">Quand l'algorithme décide</h2>
+            <div class="panel">
+              <p class="bodytext">
+                Imaginez qu'un algorithme refuse votre demande de prêt en une
+                fraction de seconde. Et s'il se trompait toujours contre les
+                mêmes personnes ? Nous verrons ce qu'est l'IA, ce qu'est un
+                biais, des cas réels, les enjeux éthiques, puis les solutions.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section class="slide">
+          <div class="content">
+            <div class="eyebrow green">
+              1. Comprendre l'intelligence artificielle (Yassine)
+            </div>
+            <h2 class="title">Définition de l'IA</h2>
+            <div class="panel">
+              <p class="bodytext">
+                L'intelligence artificielle regroupe les techniques qui
+                permettent à une machine d'imiter certaines capacités humaines :
+                apprendre, reconnaître, décider. Mais une IA ne pense pas comme
+                nous. Elle repère des régularités dans de grandes quantités de
+                données et s'en sert pour produire une prédiction.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section class="slide">
+          <div class="content">
+            <div class="eyebrow green">
+              1. Comprendre l'intelligence artificielle (Yassine)
+            </div>
+            <h2 class="title">
+              Apprentissage automatique et apprentissage profond
+            </h2>
+            <div class="cards">
+              <article class="card">
+                <p class="label">Apprentissage automatique</p>
+                <p class="bodytext">
+                  L'algorithme déduit ses règles à partir d'exemples, au lieu de
+                  suivre des règles écrites à la main.
+                </p>
+              </article>
+              <article class="card">
+                <p class="label">Apprentissage profond</p>
+                <p class="bodytext">
+                  Réseaux de neurones à plusieurs couches, efficaces pour
+                  l'image, la voix et le texte.
+                </p>
+              </article>
+              <article class="card">
+                <p class="label green">Idée clé</p>
+                <p class="bodytext green">
+                  une IA ne vaut que ce que valent ses données.
+                </p>
+              </article>
+            </div>
+          </div>
+        </section>
+        <section class="slide">
+          <div class="content">
+            <div class="eyebrow green">
+              1. Comprendre l'intelligence artificielle (Yassine)
+            </div>
+            <h2 class="title">Exemples de la vie quotidienne</h2>
+            <div class="panel">
+              <p class="bodytext">
+                L'IA est déjà partout : recommandations YouTube ou Netflix,
+                assistants vocaux, filtres anti-spam, GPS, déverrouillage du
+                téléphone par le visage. Une erreur y est sans gravité. Mais les
+                mêmes techniques servent aussi à trier des CV ou accorder des
+                crédits, et là, les décisions touchent directement les
+                personnes.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section class="slide">
+          <div class="content">
+            <div class="eyebrow accent">
+              1. Qu'est-ce qu'un biais algorithmique ? (Mazen)
+            </div>
+            <h2 class="title">Définition du biais algorithmique</h2>
+            <div class="panel" style="border-color: var(--magenta)">
+              <p class="bodytext">
+                Un biais algorithmique est une erreur systématique et
+                reproductible qui favorise certains groupes et en défavorise
+                d'autres. L'algorithme ne se trompe pas au hasard : il se trompe
+                de la même façon, dans le même sens, à chaque fois.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section class="slide">
+          <div class="content">
+            <div class="eyebrow accent">
+              1. Qu'est-ce qu'un biais algorithmique ? (Mazen)
+            </div>
+            <h2 class="title">Les sources de biais</h2>
+            <div class="cards">
+              <article class="card">
+                <p class="label">Données</p>
+                <p class="bodytext">
+                  échantillons non représentatifs, ou historiques qui reflètent
+                  des inégalités passées.
+                </p>
+              </article>
+              <article class="card">
+                <p class="label">Conception</p>
+                <p class="bodytext">
+                  choix des variables et de l'objectif à optimiser.
+                </p>
+              </article>
+              <article class="card">
+                <p class="label">Humain</p>
+                <p class="bodytext">
+                  préjugés des concepteurs ou des annotateurs.
+                </p>
+              </article>
+              <article class="card">
+                <p class="label">Usage</p>
+                <p class="bodytext">
+                  outil employé dans un contexte pour lequel il n'a pas été
+                  testé.
+                </p>
+              </article>
+            </div>
+          </div>
+        </section>
+        <section class="slide">
+          <div class="content">
+            <div class="eyebrow accent">
+              1. Qu'est-ce qu'un biais algorithmique ? (Mazen)
+            </div>
+            <h2 class="title">Biais et erreur ponctuelle</h2>
+            <div class="panel">
+              <p class="bodytext">
+                Une erreur ponctuelle est isolée et aléatoire : elle peut
+                toucher n'importe qui et se corrige facilement. Un biais, lui,
+                touche toujours les mêmes groupes, dans le même sens. Il est
+                donc plus grave et plus difficile à repérer, car le système
+                semble bien fonctionner en moyenne.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section class="slide">
+          <div class="content">
+            <div class="eyebrow red">
+              1. Exemples concrets et conséquences (Ahmed)
+            </div>
+            <h2 class="title">Le cas COMPAS</h2>
+            <div class="panel" style="border-color: var(--red)">
+              <p class="bodytext">
+                COMPAS est un logiciel utilisé par des tribunaux américains pour
+                estimer le risque de récidive d'un prévenu. En 2016, l'enquête
+                de ProPublica a conclu qu'il se trompait différemment selon
+                l'origine des prévenus.
+              </p>
+              <p class="bodytext red">
+                Prévenus noirs : plus souvent classés à tort « à haut risque ».
+              </p>
+              <p class="bodytext">
+                Prévenus blancs : plus souvent classés à tort « à faible risque
+                ».
+              </p>
+              <p class="bodytext">
+                Conséquence : influence possible sur la détention et la peine.
+              </p>
+              <p class="bodytext">
+                L'éditeur a contesté l'analyse, et le débat a montré que
+                plusieurs définitions de l'équité sont incompatibles.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section class="slide">
+          <div class="content">
+            <div class="eyebrow orange">
+              1. Exemples concrets et conséquences (Ahmed)
+            </div>
+            <h2 class="title">
+              La reconnaissance faciale et les écarts de précision
+            </h2>
+            <div class="panel" style="border-color: var(--orange)">
+              <p class="bodytext">
+                L'étude Gender Shades (MIT, 2018) a testé des systèmes
+                commerciaux de reconnaissance faciale. Les erreurs étaient très
+                faibles pour les hommes à peau claire, mais bien plus élevées
+                pour les femmes à peau foncée, jusqu'à environ 35 %. La cause
+                principale : des données d'entraînement dominées par des visages
+                d'hommes à peau claire.
+              </p>
+              <p class="bodytext orange">
+                Conséquences : arrestations injustifiées, accès refusé à des
+                services, perte de confiance.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section class="slide">
+          <div class="content">
+            <div class="eyebrow">
+              1. Domaines sensibles et enjeux éthiques (Ashref)
+            </div>
+            <h2 class="title">Les secteurs les plus touchés</h2>
+            <div class="panel">
+              <p class="bodytext">
+                Les biais comptent surtout là où une décision change une vie :
+              </p>
+              <div class="cards">
+                <div class="card">justice et police</div>
+                <div class="card">recrutement</div>
+                <div class="card">santé</div>
+                <div class="card">banque et crédit</div>
+                <div class="card">éducation et assurance</div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="slide">
+          <div class="content">
+            <div class="eyebrow">
+              1. Domaines sensibles et enjeux éthiques (Ashref)
+            </div>
+            <h2 class="title">Qui décide de ce qui est juste ?</h2>
+            <div class="panel">
+              <p class="bodytext">
+                Il n'existe pas une seule définition de l'équité : avoir le même
+                taux d'erreur pour tous les groupes et accorder la même
+                proportion de réponses favorables peuvent être incompatibles.
+                Alors qui tranche : les développeurs, les entreprises, les
+                États, les citoyens ? Et qui est responsable quand l'algorithme
+                se trompe ?
+              </p>
+            </div>
+          </div>
+        </section>
+        <section class="slide">
+          <div class="content">
+            <div class="eyebrow">
+              1. Domaines sensibles et enjeux éthiques (Ashref)
+            </div>
+            <h2 class="title">Les choix éthiques et politiques</h2>
+            <div class="panel">
+              <p class="bodytext">
+                Ces choix ne sont pas seulement techniques. Il faut arbitrer
+                entre performance et équité, entre efficacité et vie privée.
+                Décider d'utiliser ou non l'IA dans la justice ou l'embauche est
+                une décision de société.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section class="slide">
+          <div class="content">
+            <div class="eyebrow green">1. Solutions et régulation (Farouk)</div>
+            <h2 class="title">
+              Audits, tests par groupe et diversification des données
+            </h2>
+            <div class="panel" style="border-color: var(--green)">
+              <p class="bodytext">
+                Audits : évaluations indépendantes et régulières des systèmes.
+              </p>
+              <p class="bodytext">
+                Tests par groupe : mesurer la performance par sexe, origine ou
+                âge, plutôt qu'une moyenne globale qui masque les écarts.
+              </p>
+              <p class="bodytext">
+                Diversification : données plus représentatives et équipes de
+                conception plus variées.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section class="slide">
+          <div class="content">
+            <div class="eyebrow green">1. Solutions et régulation (Farouk)</div>
+            <h2 class="title">Transparence et supervision humaine</h2>
+            <div class="panel" style="border-color: var(--green)">
+              <p class="bodytext">
+                La transparence consiste à documenter les données, les limites
+                et les critères, et à pouvoir expliquer une décision à la
+                personne concernée. La supervision humaine garantit qu'un humain
+                peut vérifier, contester et corriger, surtout pour les décisions
+                à fort enjeu. L'AI Act européen suit cette logique en imposant
+                des obligations strictes aux systèmes à haut risque.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section class="slide">
+          <div class="content">
+            <div class="eyebrow">Conclusion (Farouk)</div>
+            <h2 class="title">Conclusion</h2>
+            <div class="cards">
+              <div class="card">
+                <p class="bodytext">
+                  L'IA n'est pas neutre : elle reflète les données et les choix
+                  humains.
+                </p>
+              </div>
+              <div class="card">
+                <p class="bodytext">
+                  Les biais ont des conséquences réelles, surtout dans les
+                  domaines sensibles.
+                </p>
+              </div>
+              <div class="card">
+                <p class="bodytext">
+                  Ils peuvent être réduits si on les cherche, les mesure et
+                  garde l'humain dans la boucle.
+                </p>
+              </div>
+            </div>
+            <div class="panel mt-6 text-center">
+              <p class="bodytext green">
+                Merci de votre attention, nous sommes prêts pour vos questions.
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+      <nav class="nav">
+        <button id="prev" aria-label="Slide précédente">
+          <iconify-icon
+            icon="lucide:chevron-left"
+            class="text-2xl"
+          ></iconify-icon>
+        </button>
+        <div class="dots" id="dots"></div>
+        <button id="next" aria-label="Slide suivante">
+          <iconify-icon
+            icon="lucide:chevron-right"
+            class="text-2xl"
+          ></iconify-icon>
+        </button>
+      </nav>
+    </div>
+    <script>
+      const slides = [...document.querySelectorAll(".slide")],
+        dots = document.getElementById("dots");
+      let current = 0,
+        busy = false;
+      slides.forEach((_, i) => {
+        const d = document.createElement("button");
+        d.className = "dot" + (i === 0 ? " active" : "");
+        d.setAttribute("aria-label", "Aller à la slide " + (i + 1));
+        d.onclick = () => go(i);
+        dots.appendChild(d);
+      });
+      const rain = document.getElementById("rain"),
+        chars = "01アイウエオ{}[]<>/\\+=-*#@$%";
+      for (let i = 0; i < 90; i++) {
+        const s = document.createElement("span");
+        s.textContent = Array.from(
+          { length: Math.ceil(Math.random() * 18 + 5) },
+          () => chars[Math.floor(Math.random() * chars.length)],
+        ).join("");
+        s.style.left = Math.random() * 100 + "%";
+        s.style.animationDuration = 5 + Math.random() * 12 + "s";
+        s.style.animationDelay = -Math.random() * 14 + "s";
+        s.style.color = ["#4fa889", "#06B6D4", "#8B5CF6", "#b84db8"][i % 4];
+        rain.appendChild(s);
+      }
+      function go(n) {
+        if (n < 0 || n >= slides.length || n === current || busy) return;
+        busy = true;
+        const glitch = document.getElementById("glitch-layer");
+        glitch.classList.remove("active");
+        slides[current].classList.add("glitching");
+        void glitch.offsetWidth;
+        glitch.classList.add("active");
+        setTimeout(() => {
+          slides[current].classList.remove("active", "glitching");
+          current = n;
+          slides[current].classList.add("active");
+          slides[current].classList.add("glitching");
+          [...dots.children].forEach((d, i) =>
+            d.classList.toggle("active", i === current),
+          );
+          setTimeout(() => {
+            glitch.classList.remove("active");
+            slides[current].classList.remove("glitching");
+            busy = false;
+          }, 380);
+        }, 380);
+      }
+      document.getElementById("next").onclick = () => go(current + 1);
+      document.getElementById("prev").onclick = () => go(current - 1);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === " ") go(current + 1);
+        if (e.key === "ArrowLeft") go(current - 1);
+      });
+      let wheelLock = false;
+      document.addEventListener(
+        "wheel",
+        (e) => {
+          if (wheelLock) return;
+          wheelLock = true;
+          go(current + (e.deltaY > 0 ? 1 : -1));
+          setTimeout(() => (wheelLock = false), 900);
+        },
+        { passive: true },
+      );
+    </script>
+  </body>
+</html>
+``` Please reference this design and implement it into our codebase; Try to
+understand the structure, which part of our codebase is relevant and implement
